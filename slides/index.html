@@ -37,6 +37,24 @@ p, li { font-size: 21px; line-height: 1.45; }
 #q-portada .nudo { fill: var(--nogal); }
 #q-portada rect[opacity] { opacity: .22; }
 #q-portada .eje { font: 700 16px var(--m); text-anchor: middle; }
+/* diagrama del proceso (lámina 5) */
+.flujo { display: grid; grid-template-columns: 1fr 26px 1.25fr 26px 1.1fr 26px 1.05fr 26px .8fr; align-items: stretch; }
+.etapa { background: var(--nogal2); border-radius: 16px; padding: 16px 14px 14px; border-top: 7px solid var(--c); position: relative; }
+.etapa b { font-family: var(--d); font-size: 30px; text-transform: uppercase; display: block; margin: 4px 0 6px; }
+.etapa p { font-size: 15px; color: var(--lana2); line-height: 1.35; margin-bottom: 6px; }
+.etapa ul { list-style: none; }
+.etapa li { font-size: 14px; line-height: 1.35; color: var(--lana); padding-left: 14px; position: relative; margin: 4px 0; }
+.etapa li::before { content: ""; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.cuenta-e { display: inline-block; font: 700 14px var(--m); background: var(--c); color: var(--nogal); padding: 3px 9px; border-radius: 999px; }
+.etapa.final { background: var(--coch); border-top-color: var(--coch); --c: var(--lana); display: flex; flex-direction: column; justify-content: center; }
+.etapa.final .cuenta-e { align-self: flex-start; }
+.etapa.final p { color: #fff; font-family: var(--d); font-size: 26px; line-height: 1.15; }
+.flecha { align-self: center; height: 4px; background: var(--tierra); position: relative; margin: 0 2px; }
+.flecha::after { content: ""; position: absolute; right: -2px; top: -6px; border-left: 11px solid var(--tierra); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.valida { margin-top: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; border: 2px dashed var(--anil); border-radius: 14px; padding: 12px 18px; }
+.valida b { font-family: var(--d); font-size: 24px; text-transform: uppercase; color: #8fa8e6; }
+.valida span { font-size: 15px; white-space: nowrap; color: var(--lana2); }
+.valida em { font-style: normal; font-family: var(--d); font-weight: 900; font-size: 34px; color: var(--qolle); }
 /* fichas */
 .fichas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 30px; position: relative; padding-top: 30px; }
 .fichas::before { content: ""; position: absolute; left: -72px; right: -72px; top: 0; height: 8px; border-radius: 8px;
@@ -142,17 +160,44 @@ p, li { font-size: 21px; line-height: 1.45; }
 
 <!-- 5 · Cómo lo hicimos -->
 <section class="s">
-  <p class="eyebrow">Base técnica · cómo lo hicimos</p>
-  <h2>Estadística explicable, no una caja negra</h2>
-  <div class="pasos">
-    <div class="paso" style="--c:var(--coch)"><b>1 · Firma</b><p>Buscamos el formato: dos grupos seguidos, cortes de mayor a menor, dos cierres y el reparto de seis categorías sin escala. Diez “lentes” de parecido.</p></div>
-    <div class="paso" style="--c:var(--qolle)"><b>2 · ¿Azar?</b><p>Prueba de permutación: desordenamos los grupos del mismo quipu 1000 a 10 000 veces, con corrección por haber mirado diez veces.</p></div>
-    <div class="paso" style="--c:var(--anil)"><b>3 · Validación</b><p>Escondimos el modelo en 60 quipus reales: lo encuentra en el 93-100 % de los casos, con 3.3 % de falsas alarmas.</p></div>
-    <div class="paso" style="--c:var(--chilca)"><b>4 · Etnohistoria</b><p>Sin nudos = 0 (Rojas); fuera los candidatos con cuerdas rotas; el bloque debe aparecer una sola vez (censo de Canta, 1549).</p></div>
+  <p class="eyebrow">Base técnica · la solución final</p>
+  <h2 style="font-size:56px; margin-bottom:22px">De 587 quipus a 5 candidatos</h2>
+  <div class="flujo">
+    <div class="etapa" style="--c:var(--tierra)">
+      <span class="cuenta-e">587 → 398</span><b>Datos</b>
+      <p>Corpus Medium. Cuerdas principales en orden y sus grupos.</p>
+      <ul><li>sin nudos = 0 (Rojas)</li><li>≥ 4 grupos y ≥ 10 cuerdas</li></ul>
+    </div>
+    <i class="flecha"></i>
+    <div class="etapa" style="--c:var(--coch)">
+      <span class="cuenta-e">281</span><b>Firma</b>
+      <p>Busca el formato de Huánuco con 10 lentes de parecido.</p>
+      <ul><li>2 grupos seguidos ≥ 4 cuerdas</li><li>cortes de mayor a menor + 2 cierres</li><li>reparto de 6 categorías, sin escala</li><li>mitades que no son copia</li></ul>
+    </div>
+    <i class="flecha"></i>
+    <div class="etapa" style="--c:var(--qolle)">
+      <span class="cuenta-e">13 con p ≤ 0.05</span><b>¿Azar?</b>
+      <p>Desordena los grupos del mismo quipu y compara.</p>
+      <ul><li>1000 permutaciones</li><li>corrección por 10 lentes (Westfall-Young)</li><li>10 000 para los mejores</li></ul>
+    </div>
+    <i class="flecha"></i>
+    <div class="etapa" style="--c:var(--chilca)">
+      <span class="cuenta-e">− 2</span><b>Filtros</b>
+      <p>Lo que la etnohistoria y el objeto exigen.</p>
+      <ul><li>fuera si &gt; 50 % de cuerdas rotas (edición Large)</li><li>el bloque aparece una sola vez</li></ul>
+    </div>
+    <i class="flecha"></i>
+    <div class="etapa final">
+      <span class="cuenta-e">5</span><b>Candidatos</b>
+      <p>QU0118<br>QU0155<br>QU0485<br>QU0432<br>QU0198</p>
+    </div>
   </div>
-  <p style="margin-top:22px; font-size:19px">No usamos aprendizaje automático: hay <b>un solo ejemplo</b> del género. Probamos clustering y embeddings, y
-    aprenden tamaño y sitio, no el tipo de documento. Cada regla quedó escrita en git <b>antes</b> de correrla (37 experimentos).</p>
-  <div class="stack"><span>Python + NumPy</span><span>pruebas de permutación</span><span>Westfall-Young · BH</span><span>JavaScript + Web Workers</span><span>Pyodide</span><span>PostgreSQL (Neon)</span><span>Vercel</span></div>
+  <div class="valida">
+    <b>Validación del método</b>
+    <span>modelo escondido en 60 quipus reales (Rojas y Murra, 0-30 % de error):</span>
+    <em>93-100 %</em><span>detectados</span><em>3.3 %</em><span>falsas alarmas</span>
+  </div>
+  <p class="mut" style="margin-top:14px; font-size:16px">Python + NumPy · cada regla escrita en git antes de correrla · la web ejecuta el mismo proceso en el navegador.</p>
   <div class="num">5</div>
 </section>
 

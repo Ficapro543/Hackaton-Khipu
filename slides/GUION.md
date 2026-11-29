@@ -45,14 +45,16 @@ Cambiar a la pestaña de la web.
 Volver a las láminas.
 
 ## 5 · Cómo lo hicimos (35 s)
-- *"Usamos estadística explicable, no una caja negra. Cuatro pasos:*
-  - *una firma que busca el formato;*
-  - *una prueba de azar, que desordena los grupos del mismo quipu miles de veces;*
-  - *una validación: escondimos el modelo en 60 quipus reales y lo encuentra en el 93 al 100 % de los casos;*
-  - *y filtros que vienen de la etnohistoria: sin nudos vale cero, fuera los candidatos con cuerdas rotas, y el bloque
-    debe aparecer una sola vez, como enseña el censo de Canta de 1549."*
-- *"No usamos aprendizaje automático porque hay un solo ejemplo del género. Lo probamos, y aprende tamaño y sitio, no el
-  tipo de documento. Cada regla quedó escrita en git antes de correrla."*
+Seguir el diagrama de izquierda a derecha:
+- *"Partimos de 587 fichas; 398 son evaluables, leyendo las cuerdas sin nudos como cero, como indicó Rojas."*
+- *"La firma busca el formato de Huánuco: dos grupos seguidos, cortes de mayor a menor, dos cierres y el reparto de las
+  seis categorías, sin importar la escala. 281 quipus tienen esa estructura."*
+- *"Para saber si es casualidad, desordenamos los grupos de cada quipu mil veces, y diez mil para los mejores,
+  corrigiendo por mirar con diez lentes."*
+- *"Después, los filtros: fuera los candidatos con más de la mitad de las cuerdas rotas, y el bloque debe aparecer una
+  sola vez. Quedan cinco."*
+- Señalar la franja de abajo: *"Y antes de todo, validamos: escondimos el modelo en 60 quipus reales y el método lo
+  encuentra en el 93 al 100 % de los casos, con 3 % de falsas alarmas."*
 
 ## 6 · Qué queda (20 s)
 *"Nos quedan tres cosas:*
