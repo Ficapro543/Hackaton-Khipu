@@ -23,18 +23,24 @@ export class KhipuVivo {
     this.ctx = canvas.getContext("2d");
     this.o = o;
     this.resaltado = null;           // índices resaltados (Set) o null
-    this.puntero = { x: -999, y: -999, vx: 0 };
+    this.puntero = { x: -999, y: -999, vel: 0, tMov: 0 };   // vel: velocidad horizontal en px/ms
+    this.tPrev = null;
     this.t0 = performance.now();
     this.hover = null;
     this.armar(o);
     const mover = (e) => {
       const r = this.c.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      this.puntero.vx = x - this.puntero.x;
-      this.puntero.x = x; this.puntero.y = y;
+      const x = e.clientX - r.left, y = e.clientY - r.top, p = this.puntero;
+      const ahora = e.timeStamp || performance.now();
+      if (p.x > -999 && p.tMov) {
+        const dt = Math.max(4, ahora - p.tMov);                       // ms entre eventos (sin depender de su frecuencia)
+        const inst = Math.max(-4, Math.min(4, (x - p.x) / dt));       // px/ms, acotada
+        p.vel = 0.5 * p.vel + 0.5 * inst;                              // suavizada
+      }
+      p.x = x; p.y = y; p.tMov = ahora;
     };
     canvas.addEventListener("pointermove", mover);
-    canvas.addEventListener("pointerleave", () => { this.puntero.x = -999; this.hover = null; o.onHover?.(null); });
+    canvas.addEventListener("pointerleave", () => { this.puntero.x = -999; this.puntero.vel = 0; this.hover = null; o.onHover?.(null); });
     new ResizeObserver(() => this.medir()).observe(canvas);
     this.medir();
     const bucle = (t) => { this.paso(t); requestAnimationFrame(bucle); };
@@ -80,7 +86,10 @@ export class KhipuVivo {
   }
 
   paso(t) {
-    const ctx = this.ctx, dt = 1 / 60, el = t - this.t0;
+    const ctx = this.ctx, el = t - this.t0;
+    const dt = this.tPrev === null ? 1 / 60 : Math.min(0.05, Math.max(0.001, (t - this.tPrev) / 1000));   // tiempo real del cuadro
+    this.tPrev = t;
+    if (t - this.puntero.tMov > 40) this.puntero.vel *= Math.exp(-dt * 14);   // si el cursor se detiene, el viento cesa
     ctx.clearRect(0, 0, this.W, this.H);
     // cuerda principal, con una leve curva
     ctx.lineCap = "round";
@@ -98,10 +107,10 @@ export class KhipuVivo {
       // resorte + viento del cursor
       if (!reduce) {
         const dx = this.puntero.x - c.x;
-        if (Math.abs(dx) < 30 && this.puntero.y > this.y0 && this.puntero.y < this.y0 + this.L * c.largo) {
-          c.w += this.puntero.vx * 0.004 * (1 - Math.abs(dx) / 30);
+        if (Math.abs(dx) < 34 && this.puntero.y > this.y0 && this.puntero.y < this.y0 + this.L * c.largo) {
+          c.w += this.puntero.vel * 5 * (1 - Math.abs(dx) / 34) * dt;   // empuje proporcional a la velocidad del cursor
         }
-        c.w += (-24 * c.th - 2.2 * c.w) * dt + Math.sin(t / 1400 + c.i) * 0.0009;
+        c.w += (-24 * c.th - 2.2 * c.w) * dt;
         c.th += c.w * dt;
       }
       const tenue = this.resaltado && !this.resaltado.has(c.i);
@@ -138,7 +147,6 @@ export class KhipuVivo {
       const d = Math.hypot(this.puntero.x - mx, (this.puntero.y - my) * 0.25);
       if (d < dmin) { dmin = d; cerca = c.i; }
     }
-    this.puntero.vx *= 0.85;
     if (cerca !== this.hover) { this.hover = cerca; this.o.onHover?.(cerca); }
   }
 }
