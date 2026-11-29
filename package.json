@@ -1,0 +1,16 @@
+{
+  "name": "quipus-tipo-huanuco",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web del equipo Nudos del LAAD (Hackatón Global del Quipu 2026): modelo de Huánuco, simulador, candidatos y bitácora de investigación.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/local.js",
+    "db": "psql \"$DATABASE_URL\" -f db/schema.sql"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
