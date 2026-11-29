@@ -54,7 +54,7 @@ Seguir el diagrama de izquierda a derecha:
 - *"Después, los filtros: fuera los candidatos con más de la mitad de las cuerdas rotas, y el bloque debe aparecer una
   sola vez. Quedan cinco."*
 - Señalar la franja de abajo: *"Y antes de todo, validamos: escondimos el modelo en 60 quipus reales y el método lo
-  encuentra en el 93 al 100 % de los casos, con 3 % de falsas alarmas."*
+  encuentra en el 78 al 100 % de los casos según el error, con 3 % de falsas alarmas."*
 
 ## 6 · Qué queda (20 s)
 *"Nos quedan tres cosas:*
@@ -75,6 +75,6 @@ Seguir el diagrama de izquierda a derecha:
 |---|---|
 | ¿Por qué el p de la demo no es igual al de la lámina? | Cada corrida desordena al azar. Con 1000 desórdenes el p varía un poco; el oficial se fijó con 10 000 |
 | ¿Por qué no machine learning? | Hay un solo ejemplo del género. Probamos clustering y embeddings: separan por tamaño y sitio, no por tipo de documento |
-| ¿Cómo saben que no es casualidad? | Prueba de permutación con corrección, y validación con patrones escondidos: 93-100 % de detección, 3.3 % de falsas alarmas |
+| ¿Cómo saben que no es casualidad? | Prueba de permutación con corrección, y validación con patrones escondidos: 78-100 % de detección según el error (93-100 % con 10 %), 3.3 % de falsas alarmas |
 | ¿Por qué sacaron QU0049 y QU0491? | Más de la mitad de las cuerdas de su candidato están rotas (edición Large): sus sumas no son confiables |
 | ¿Usaron IA? | Sí, como asistente de código y redacción, declarado en el README. Las decisiones de método las tomó el equipo |
