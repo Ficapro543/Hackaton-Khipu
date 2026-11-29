@@ -50,7 +50,7 @@ export class KhipuVivo {
       if (enGrupo === grupos[g]) { g++; enGrupo = 0; }
       enGrupo++;
       return { v, g, i, th: 0, w: 0, largo: 0.45 + 0.55 * Math.log1p(v) / Math.log1p(vmax),
-        color: this.o.colores[i] || "#a67c52", aparece: i * 55 };
+        color: this.o.colores[i] || "#a67c52", aparece: i * (this.o.ritmo ?? 55) };
     });
     this.t0 = performance.now();
     this.medir();

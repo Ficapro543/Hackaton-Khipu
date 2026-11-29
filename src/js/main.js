@@ -3,6 +3,7 @@ import { normalizar, puntaje, semilla, quipuSintetico, esconder, pValor } from "
 import { dibujar } from "./quipu-svg.js";
 import { KhipuVivo } from "./khipu-vivo.js";
 import { iniciarBitacora } from "./bitacora.js";
+import { iniciarDemo } from "./demo.js";
 
 const $ = (s) => document.querySelector(s);
 const PERFILES = [normalizar(PERFIL), normalizar(PERFIL_MURRA)];
@@ -279,3 +280,4 @@ $("#kpi-esp").textContent = VALIDACION.corpus.esperados;
 generar();
 validacion();
 iniciarBitacora();
+iniciarDemo();

@@ -15,7 +15,7 @@
   <header class="barra">
     <span class="marca">Nudos del LAAD</span>
     <nav aria-label="Secciones">
-      <a href="#documento">El documento</a><a href="#azar">¿Casualidad?</a><a href="#candidatos-sec">Candidatos</a>
+      <a href="#documento">El documento</a><a href="#azar">¿Casualidad?</a><a href="#demo">En vivo</a><a href="#candidatos-sec">Candidatos</a>
       <a href="#metodo">El método</a><a href="#bitacora">Bitácora</a>
     </nav>
   </header>
@@ -96,6 +96,47 @@
         <div class="lienzo claro"><svg id="svg-tuyo"></svg></div>
         <p id="tuyo-res"></p>
       </details>
+    </section>
+
+    <section id="demo" class="bloque oscuro revela">
+      <p class="eyebrow">Demostración en vivo · tecla D</p>
+      <h2>Sube el corpus y búscalo tú</h2>
+      <p class="grande">Arrastra el <code>cords.csv</code> de la edición Medium (y, si quieres, <code>quipus.csv</code> para ver
+        museos y sitios). Se lee <b>solo en este navegador</b>: no se sube ni se guarda en ningún servidor.</p>
+      <div id="d-zona" class="zona" tabindex="0" role="button" aria-label="Elegir o arrastrar el cords.csv">
+        <input id="d-archivo" type="file" accept=".csv" multiple hidden>
+        <b>Arrastra aquí el cords.csv</b><span>o haz clic para elegirlo</span>
+      </div>
+      <p id="d-estado" class="nota" aria-live="polite"></p>
+      <div id="d-paneles" hidden>
+        <div class="pestanas" role="tablist">
+          <button data-pestana="rapida" class="activo">Versión rápida · 1 quipu</button>
+          <button data-pestana="completa">Versión completa · todo el corpus</button>
+        </div>
+        <div id="d-p-rapida">
+          <div class="controles">
+            <label>Quipu <input id="d-quipu" list="d-lista" placeholder="QU0118#1" class="corto"></label>
+            <datalist id="d-lista"></datalist>
+            <button id="d-rapida" class="btn">Analizar (300 desórdenes)</button>
+          </div>
+          <p id="d-titulo" class="nota"></p>
+          <div class="dos-col demo-res">
+            <div class="lienzo"><canvas id="d-khipu" aria-label="Quipu subido, con el patrón en colores"></canvas></div>
+            <div id="d-barras"></div>
+          </div>
+          <div class="lienzo hist"><div class="cuenta"><b id="d-contador">0</b><span>desórdenes</span></div><svg id="d-hist" role="img" aria-label="Parecido de los desórdenes"></svg></div>
+          <p id="d-veredicto" class="veredicto" aria-live="polite"></p>
+        </div>
+        <div id="d-p-completa" hidden>
+          <p>El proceso completo: el detector integrado (las 10 lentes, desorden de grupos enteros, corrección por mirar
+            varias veces) sobre todos los quipus evaluables, con 1000 desórdenes cada uno, repartido entre los núcleos de
+            esta computadora.</p>
+          <div class="controles"><button id="d-completa" class="btn">Correr el proceso completo</button><button id="d-detener" class="btn-ghost" hidden>Detener</button></div>
+          <div class="progreso"><i id="d-barra"></i></div>
+          <p id="d-progreso" class="nota" aria-live="polite"></p>
+          <div id="d-res-completa"></div>
+        </div>
+      </div>
     </section>
 
     <section id="candidatos-sec" class="bloque revela">
