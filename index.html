@@ -5,145 +5,161 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quipus tipo Huánuco · Nudos del LAAD · Hackatón del Quipu 2026</title>
   <meta name="description" content="Qué quipus arqueológicos registran lo mismo que el quipu de Huánuco (1549): método, candidatos y bitácora de investigación.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/css/styles.css">
 </head>
 <body>
+  <a class="saltar" href="#documento">Saltar al contenido</a>
   <header class="barra">
     <span class="marca">Nudos del LAAD</span>
-    <nav>
-      <a href="#modelo">Modelo</a><a href="#simulador">¿Casualidad?</a><a href="#candidatos-sec">Candidatos</a>
-      <a href="#validacion">Validación</a><a href="#bitacora">Bitácora</a>
+    <nav aria-label="Secciones">
+      <a href="#documento">El documento</a><a href="#azar">¿Casualidad?</a><a href="#candidatos-sec">Candidatos</a>
+      <a href="#metodo">El método</a><a href="#bitacora">Bitácora</a>
     </nav>
-    <button id="tema" class="sec" aria-label="Cambiar tema">◐</button>
   </header>
 
+  <section class="hero">
+    <canvas id="khipu-hero" aria-label="El quipu de Huánuco: 26 cuerdas que se mecen al pasar el cursor"></canvas>
+    <div id="etiqueta" class="etiqueta" role="status"></div>
+    <div class="hero-texto">
+      <p class="eyebrow">Hackatón Global del Quipu 2026 · Pregunta 2</p>
+      <h1>¿Qué quipus registran<br>lo mismo que <span>Huánuco</span>?</h1>
+      <p class="bajada">En 1549 un khipukamayuq leyó este quipu ante los visitadores: cuántas personas daba su pueblo a
+        cada servicio del Inka. Buscamos ese <b>tipo de documento</b> en 398 quipus de museos.</p>
+    </div>
+    <ul class="hechos revela" aria-label="El documento en cifras">
+      <li><b data-n="1549">0</b><span>año de la visita</span></li>
+      <li><b data-n="4000">0</b><span>casas chupaychu</span></li>
+      <li><b data-n="26">0</b><span>cuerdas leídas en voz alta</span></li>
+    </ul>
+    <p class="pista">Pasa el cursor sobre las cuerdas</p>
+  </section>
+
   <main>
-    <section class="hero">
-      <p class="kicker">Hackatón Global del Quipu 2026 · Pregunta 2</p>
-      <h1>¿Qué quipus arqueológicos registran lo mismo que el de Huánuco?</h1>
-      <p class="lead">En 1549 un khipukamayuq leyó un quipu ante los visitadores españoles: cuántas personas daba su
-        pueblo a cada servicio del Inka. Buscamos ese <b>tipo de documento</b> en 398 quipus de museos y proponemos
-        cinco candidatos para revisión arqueológica.</p>
-      <div class="kpis">
-        <div class="kpi"><b>93-100 %</b><span>de los quipus tipo Huánuco que escondimos en quipus reales los encuentra el método</span></div>
-        <div class="kpi"><b id="kpi-fa">3.3 %</b><span>de falsas alarmas en quipus sin nada escondido</span></div>
-        <div class="kpi"><b id="kpi-corpus">13 de 281</b><span>quipus con un parecido difícil de atribuir al azar; el azar daría unos <span id="kpi-esp">14</span>. Este tipo de registro es raro</span></div>
+    <section id="documento" class="bloque revela">
+      <p class="eyebrow">El documento</p>
+      <h2>Dos secciones, seis categorías, dos cierres</h2>
+      <div class="dos-col">
+        <div>
+          <p class="grande">Alejo Rojas reconstruye el quipu en dos secciones: servicios <b>al Inka</b> y servicios
+            <b>locales</b>. Cada una se cierra con una cuerda de 500.</p>
+          <blockquote>“Si identifican el patrón de las seis categorías tributarias, ya tienen resuelto medio
+            problema.”<cite>Alejo Rojas, charla del modelo, 27-nov</cite></blockquote>
+          <div class="pestanas" role="group" aria-label="Lectura del documento">
+            <button data-lectura="rojas" class="activo">Lectura de Rojas</button>
+            <button data-lectura="murra">Lectura de Murra</button>
+          </div>
+          <div id="chips" class="chips"></div>
+        </div>
+        <div class="explorador">
+          <canvas id="khipu-modelo" aria-label="Explorador del modelo de Huánuco"></canvas>
+          <div id="ficha-cuerda" class="ficha-cuerda" aria-live="polite"><span class="mono">Explora</span>
+            <p>Pasa el cursor por una cuerda o por una categoría.</p></div>
+        </div>
+      </div>
+      <div class="tres-col">
+        <div><h3>Lo que buscamos</h3><p>La organización del registro: dos secciones de categorías que van de mayor a
+          menor, dos cierres casi iguales, un reparto parecido entre las seis categorías y un bloque que aparece una
+          sola vez.</p></div>
+        <div><h3>Lo que dejamos fuera</h3><p>Los números exactos (cambian entre lecturas y entre comunidades), el
+          color absoluto (“tu blanco es mi marrón”) y la escala: mil casas o cuatro mil dan el mismo reparto.</p></div>
+        <div><h3>Por qué</h3><p>Un tipo de documento se reconoce por su formato, como dos boletas de tiendas distintas:
+          los montos cambian, el formato no.</p></div>
       </div>
     </section>
 
-    <section id="modelo" class="panel">
-      <p class="kicker">1 · El modelo</p>
-      <h2>Un registro de planificación: dos secciones y dos cierres</h2>
-      <p>Alejo Rojas reconstruye el quipu en dos secciones: servicios <b>al Inka</b> y servicios <b>locales</b>,
-        cada una cerrada por una cuerda de 500. <i>"Si identifican el patrón de las seis categorías tributarias, ya
-        tienen resuelto medio problema."</i> Pasa el cursor por una cuerda.</p>
-      <div class="pestanas">
-        <button data-lectura="rojas" class="activo">Lectura de Rojas</button>
-        <button data-lectura="murra">Lectura de Murra</button>
-      </div>
-      <div class="lienzo"><svg id="svg-modelo" role="img" aria-label="Quipu de Huánuco"></svg></div>
-      <p id="info-cuerda" class="info">Cuerda: pasa el cursor por el dibujo.</p>
-      <div id="leyenda-modelo" class="leyenda"></div>
-      <div class="grid2 nota">
-        <div><h3>Lo que buscamos</h3><ul>
-          <li>Dos secciones de categorías, una junto a la otra, cada una de mayor a menor</li>
-          <li>Dos cuerdas de cierre casi iguales al final</li>
-          <li>Un reparto parecido entre las seis categorías (sin importar la escala)</li>
-          <li>Secciones distintas entre sí y un bloque que aparece una sola vez</li></ul></div>
-        <div><h3>Lo que dejamos fuera</h3><ul>
-          <li><b>Los números exactos:</b> cambian entre lecturas y entre comunidades</li>
-          <li><b>El color absoluto:</b> "tu blanco es mi marrón"</li>
-          <li><b>La escala:</b> mil casas o cuatro mil dan el mismo reparto</li></ul></div>
-      </div>
-    </section>
-
-    <section id="simulador" class="panel">
-      <p class="kicker">2 · ¿Es casualidad?</p>
-      <h2>Escondemos el patrón en un quipu inventado y lo buscamos</h2>
-      <p>El quipu de abajo es <b>sintético</b> (no viene de ningún museo). Si marcas la casilla, escondemos dentro el
-        modelo de Huánuco, a otra escala y con errores. Después medimos el parecido y lo comparamos con 300 versiones
-        del mismo quipu con los grupos desordenados: si casi ningún desorden se parece tanto, no es casualidad.</p>
+    <section id="azar" class="bloque oscuro revela">
+      <p class="eyebrow">¿Es casualidad?</p>
+      <h2>Escondemos el patrón y lo buscamos</h2>
+      <p class="grande">El quipu de abajo es <b>inventado</b>. Escondemos dentro el modelo de Huánuco (en rojo), a otra
+        escala y con errores. Después lo desordenamos 300 veces: si casi ningún desorden se parece tanto como el
+        original, el parecido no es casualidad.</p>
       <div class="controles">
-        <label><input type="checkbox" id="sim-esconder" checked> Esconder el modelo</label>
-        <label>Error por cuerda <input type="range" id="sim-ruido" min="0" max="40" value="10"> <span id="sim-ruido-v">10 %</span></label>
-        <button id="sim-otro" class="sec">Otro quipu</button>
-        <button id="sim-medir">Medir</button>
+        <label class="interruptor"><input type="checkbox" id="sim-esconder" checked><span></span>Esconder el modelo</label>
+        <label>Error por cuerda <input type="range" id="sim-ruido" min="0" max="40" value="10"><output id="sim-ruido-v">10 %</output></label>
+        <button id="sim-otro" class="btn-ghost">Otro quipu</button>
+        <button id="sim-medir" class="btn">Desordenar 300 veces</button>
       </div>
-      <div class="lienzo"><svg id="svg-sim" role="img" aria-label="Quipu sintético"></svg></div>
-      <p id="sim-res" class="info"></p>
-      <div class="lienzo bajo"><svg id="svg-hist" role="img" aria-label="Parecido de los quipus desordenados"></svg></div>
-      <p class="mut">Gris: parecido de cada versión desordenada. Línea roja: el quipu real. La probabilidad de azar (p)
-        es la proporción de desórdenes que se parecen igual o más.</p>
-
+      <div class="lienzo"><svg id="svg-sim" role="img" aria-label="Quipu inventado; sus grupos se desordenan"></svg></div>
+      <div class="lienzo hist">
+        <div class="cuenta"><b id="contador">0</b><span>desórdenes</span></div>
+        <svg id="svg-hist" role="img" aria-label="Parecido con Huánuco de cada desorden"></svg>
+      </div>
+      <p id="veredicto" class="veredicto" aria-live="polite"></p>
       <details class="tuyo">
         <summary>Prueba tu propio quipu (se procesa solo en tu navegador)</summary>
-        <p>Escribe los valores de las cuerdas separados por espacios y los grupos separados por <code>|</code>.</p>
+        <p>Valores de las cuerdas separados por espacios; grupos separados por <code>|</code>.</p>
         <textarea id="tuyo" rows="3" placeholder="12 8 5 9 | 40 40 15 15 20 20 | …"></textarea>
-        <div class="controles"><button id="tuyo-ejemplo" class="sec">Poner un ejemplo</button><button id="tuyo-medir">Medir</button></div>
-        <div class="lienzo"><svg id="svg-tuyo"></svg></div>
-        <p id="tuyo-res" class="info"></p>
+        <div class="controles"><button id="tuyo-ejemplo" class="btn-ghost">Poner un ejemplo</button><button id="tuyo-medir" class="btn">Medir</button></div>
+        <div class="lienzo claro"><svg id="svg-tuyo"></svg></div>
+        <p id="tuyo-res"></p>
       </details>
     </section>
 
-    <section id="candidatos-sec" class="panel">
-      <p class="kicker">3 · Pregunta 2</p>
-      <h2>Cinco candidatos para revisión arqueológica</h2>
-      <p>Son los cinco cuyo parecido es menos explicable por azar, leyendo las cuerdas sin nudos como 0 y descartando los
-        candidatos montados sobre cuerdas rotas. <b>Son candidatos, no hallazgos:</b> ninguno sobrevive a la corrección
-        por haber revisado cientos de quipus.</p>
-      <div id="candidatos" class="cands"></div>
-      <p class="mut"><b>Específico:</b> calza mejor con el orden real de Huánuco que con otros órdenes de las mismas
+    <section id="candidatos-sec" class="bloque revela">
+      <p class="eyebrow">Pregunta 2</p>
+      <h2>Cinco quipus para revisar en el museo</h2>
+      <p class="grande">Los cinco cuyo parecido es menos explicable por azar, leyendo las cuerdas sin nudos como 0 y
+        descartando los que se apoyan en cuerdas rotas. <b>Son candidatos, no hallazgos.</b></p>
+      <div class="tendedero"><div id="candidatos" class="fichas"></div></div>
+      <p class="nota"><b>Específico:</b> calza mejor con el orden real de Huánuco que con otros órdenes de las mismas
         sumas. <b>Pruebas:</b> específico, escala del modelo, otro tipo de desorden y aparecer una sola vez.</p>
     </section>
 
-    <section id="validacion" class="panel">
-      <p class="kicker">4 · ¿El método funciona?</p>
-      <h2>Lo calibramos antes de medir</h2>
-      <div class="grid2">
-        <div><div class="lienzo graf"><svg id="svg-val" role="img" aria-label="Detección según el error"></svg></div>
-          <div id="leyenda-val" class="leyenda"></div></div>
+    <section id="metodo" class="bloque revela">
+      <p class="eyebrow">El método</p>
+      <h2>Calibrado antes de medir</h2>
+      <div class="dos-col">
         <div>
-          <p>Escondimos quipus tipo Huánuco en 60 quipus reales, con la lectura de Rojas, con la de Murra y con repartos
-            distintos, y medimos cuántos encuentra el método según el error agregado a cada cuerda.</p>
-          <p>Cada regla quedó escrita con fecha <b>antes</b> de correrla, y los cambios están declarados en una
-            bitácora pública.</p>
-          <h3>Lo que no sabemos</h3>
-          <ul>
-            <li>El modelo es una reconstrucción de un documento colonial.</li>
-            <li>En quipus muy chicos, desordenar los grupos vuelve a armar el patrón y la prueba pierde fuerza.</li>
-            <li>Ningún candidato tiene un contexto documental que confirme su contenido.</li>
-          </ul>
+          <div class="lienzo claro"><svg id="svg-val" role="img" aria-label="Quipus escondidos que el método encuentra, según el error"></svg></div>
+          <div id="leyenda-val" class="leyenda"></div>
         </div>
+        <div class="cifras">
+          <div><b data-n="93" data-suf="-100 %">0</b><span>de los quipus tipo Huánuco que escondimos en 60 quipus reales los encuentra el método</span></div>
+          <div><b data-n="3.3" data-dec="1" data-suf=" %">0</b><span>de falsas alarmas: 2 de cada 60 quipus sin nada escondido</span></div>
+          <div><b id="kpi-corpus" data-n="13">0</b><span>quipus de <span id="kpi-total">281</span> con un parecido difícil de atribuir al azar; el azar daría unos <span id="kpi-esp">14</span>. Este tipo de registro es raro, como predijo Rojas</span></div>
+        </div>
+      </div>
+      <div class="tres-col">
+        <div><h3>Reglas escritas antes</h3><p>Cada prueba quedó guardada con fecha antes de correrla. Los cambios están
+          declarados en una bitácora pública.</p></div>
+        <div><h3>Dos lecturas</h3><p>Validamos con la reconstrucción de Rojas y con la traducción de Murra del mismo
+          documento de 1549.</p></div>
+        <div><h3>Lo que no sabemos</h3><p>El modelo es una reconstrucción; en quipus muy chicos la prueba pierde
+          fuerza; ningún candidato tiene un contexto documental que confirme su contenido.</p></div>
       </div>
     </section>
 
-    <section id="bitacora" class="panel">
-      <p class="kicker">5 · Bitácora de investigación</p>
-      <h2>Registra un avance</h2>
-      <p>Para investigadores que revisen los candidatos: qué quipu miraron, qué encontraron y en qué estado está.
-        Todo es texto y queda a la vista de todos.</p>
-      <form id="form-avance" class="form">
-        <label>Quipu <input id="f-qhipu" placeholder="QU0118" maxlength="40" required></label>
-        <label>Estado <select id="f-estado"><option>pendiente</option><option>en curso</option><option>hecho</option><option>descartado</option></select></label>
-        <label>Fecha <input id="f-fecha" type="date"></label>
-        <label>Quién <input id="f-autor" placeholder="opcional" maxlength="80"></label>
-        <label class="ancho">Notas <textarea id="f-notas" rows="3" maxlength="5000" placeholder="Qué revisaste y qué encontraste" required></textarea></label>
-        <button type="submit">Guardar avance</button>
-        <span id="b-estado" class="info"></span>
-      </form>
-      <div class="filtro"><input id="b-filtro" placeholder="Filtrar por quipu…"></div>
-      <div class="tabla"><table>
-        <thead><tr><th>Fecha</th><th>Quipu</th><th>Estado</th><th>Notas</th><th>Quién</th></tr></thead>
-        <tbody id="b-lista"></tbody>
-      </table></div>
+    <section id="bitacora" class="bloque revela">
+      <div class="libro">
+        <p class="eyebrow">Bitácora de investigación</p>
+        <h2>Anota lo que encontraste</h2>
+        <p>Como el escribano de 1549, pero para los investigadores de hoy: qué quipu revisaste, qué viste y en qué
+          estado queda. Todo es texto y queda a la vista de todos.</p>
+        <form id="form-avance" class="form">
+          <label>Quipu<input id="f-qhipu" placeholder="QU0118" maxlength="40" required></label>
+          <label>Estado<select id="f-estado"><option>pendiente</option><option>en curso</option><option>hecho</option><option>descartado</option></select></label>
+          <label>Fecha<input id="f-fecha" type="date"></label>
+          <label>Quién<input id="f-autor" placeholder="opcional" maxlength="80"></label>
+          <label class="ancho">Notas<textarea id="f-notas" rows="3" maxlength="5000" placeholder="Qué revisaste y qué encontraste" required></textarea></label>
+          <div class="ancho fila-botones"><button type="submit" class="btn">Guardar avance</button><span id="b-estado" aria-live="polite"></span></div>
+        </form>
+        <div class="filtro"><input id="b-filtro" placeholder="Buscar por quipu…" aria-label="Buscar por quipu"></div>
+        <div class="tabla"><table>
+          <thead><tr><th>Fecha</th><th>Quipu</th><th>Estado</th><th>Notas</th><th>Quién</th></tr></thead>
+          <tbody id="b-lista"></tbody>
+        </table></div>
+      </div>
     </section>
   </main>
 
   <footer>
-    <p>Equipo <b>Nudos del LAAD</b> · Hackatón Global del Quipu 2026. Método completo, reglas pre-registradas y
-      bitácora: <a href="https://github.com/Tomioka1809/quipu-huanuco">github.com/Tomioka1809/quipu-huanuco</a>.</p>
-    <p class="mut">Esta web no contiene datos del corpus arqueológico: solo el modelo publicado, un quipu sintético y
-      nuestros resultados (códigos de catálogo y estadísticos). Uso de IA declarado en el repositorio. Licencia MIT.</p>
+    <p>Equipo <b>Nudos del LAAD</b> · Hackatón Global del Quipu 2026 · Método, reglas pre-registradas y bitácora:
+      <a href="https://github.com/Tomioka1809/quipu-huanuco">github.com/Tomioka1809/quipu-huanuco</a></p>
+    <p class="nota">Esta web no contiene datos del corpus arqueológico: solo el modelo publicado, quipus inventados y
+      nuestros resultados (códigos de catálogo y estadísticos). Uso de IA declarado en el repositorio · Licencia MIT.</p>
   </footer>
   <script type="module" src="src/js/main.js"></script>
 </body>

@@ -16,17 +16,17 @@ export const MURRA = {
 
 // Seis categorías de la reconstrucción de Rojas (cuerdas, 1 = primera).
 export const CATEGORIAS = [
-  { id: "A", nombre: "Estatal 1", desde: 1, hasta: 2, color: "#2a6f97",
+  { id: "A", nombre: "Estatal 1", desde: 1, hasta: 2, color: "#c41e3a",
     texto: "Paredes y chacras en el Cusco: 400 + 400 (un total de 800 dividido en dos)." },
-  { id: "B", nombre: "Estatal 2", desde: 3, hasta: 6, color: "#61a5c2",
+  { id: "B", nombre: "Estatal 2", desde: 3, hasta: 6, color: "#d9a21b",
     texto: "Yanaconas de Huayna Cápac y guarda de Tupa Inca (150 + 150); mitmas a Chachapoyas y a Quito (200 + 200)." },
-  { id: "C", nombre: "Local 1", desde: 7, hasta: 12, color: "#bc4749",
+  { id: "C", nombre: "Local 1", desde: 7, hasta: 12, color: "#3a5aa8",
     texto: "Extractores (oro, plata, plumas, miel) y tejedores con tintoreros (400 + 40)." },
-  { id: "D", nombre: "Local 2", desde: 13, hasta: 21, color: "#e5989b",
+  { id: "D", nombre: "Local 2", desde: 13, hasta: 21, color: "#7f9c3c",
     texto: "Pastores (240), productores de alimentos (maíz, ají, sal, coca), cazadores y artesanos." },
-  { id: "E", nombre: "Cierre estatal", desde: 25, hasta: 25, color: "#6a994e",
+  { id: "E", nombre: "Cierre estatal", desde: 25, hasta: 25, color: "#efe3cc",
     texto: "500 para ir a la guerra con el Inka y cargar sus hamacas." },
-  { id: "F", nombre: "Cierre local", desde: 26, hasta: 26, color: "#a7c957",
+  { id: "F", nombre: "Cierre local", desde: 26, hasta: 26, color: "#b88a5a",
     texto: "500 para sembrar sin salir de su tierra." },
 ];
 
@@ -58,9 +58,9 @@ export const CANDIDATOS = [
 export const VALIDACION = {
   etiquetas: ["sin error", "10 %", "20 %", "30 %"],
   series: [
-    { nombre: "Lectura de Rojas", color: "#8c3b2b", v: [1.0, 1.0, 0.97, 0.93] },
-    { nombre: "Lectura de Murra", color: "#c9a64a", v: [0.98, 0.93, 0.92, 0.78] },
-    { nombre: "Reparto distinto", color: "#5b6b4a", v: [0.93, 0.93, 0.85, null] },
+    { nombre: "Lectura de Rojas", color: "#c41e3a", v: [1.0, 1.0, 0.97, 0.93] },
+    { nombre: "Lectura de Murra", color: "#d9a21b", v: [0.98, 0.93, 0.92, 0.78] },
+    { nombre: "Reparto distinto", color: "#7f9c3c", v: [0.93, 0.93, 0.85, null] },
   ],
   falsasAlarmas: 0.033,
   corpus: { observados: 13, total: 281, esperados: 14 },
