@@ -38,19 +38,19 @@ export const PERFIL_MURRA = [800, 730, 620, 600, 500, 500];
 
 // Resultados del equipo (sin datos del corpus: solo códigos de catálogo, procedencia y estadísticos).
 export const CANDIDATOS = [
-  { codigo: "QU0118", museo: "Ethnologisches Museum, Berlín", sitio: "Marquez", cuerdas: 29, p: 0.013,
+  { codigo: "QU0118", museo: "Ethnologisches Museum, Berlín", sitio: "Marquez", cuerdas: 29, p: 0.0132,
     pruebas: [3, 4], rotas: "1 de 18", especifico: "7.º de 180", destacado: true,
     lectura: "El más sólido: su reparto calza con el orden real de Huánuco mejor que con 173 de 179 reordenamientos, con números del orden del modelo y casi sin cuerdas rotas." },
-  { codigo: "QU0155", museo: "Ethnologisches Museum, Berlín", sitio: "Ica", cuerdas: 30, p: 0.015,
+  { codigo: "QU0155", museo: "Ethnologisches Museum, Berlín", sitio: "Ica", cuerdas: 30, p: 0.0145,
     pruebas: [1, 4], rotas: "1 de 10", especifico: "101.º de 180",
     lectura: "Aparece con las dos formas de leer las cuerdas sin nudos, pero su parecido es solo numérico: calza igual con otros órdenes." },
-  { codigo: "QU0485", museo: "Complejo arqueológico Inkawasi, Cañete", sitio: "Inkawasi", cuerdas: 211, p: 0.015,
+  { codigo: "QU0485", museo: "Complejo arqueológico Inkawasi, Cañete", sitio: "Inkawasi", cuerdas: 211, p: 0.0151,
     pruebas: [2, 3], rotas: "5 de 10", especifico: "86.º de 180",
     lectura: "Dos secciones que suman igual (195 y 195) en un centro administrativo inca; la mitad de esas cuerdas están rotas." },
-  { codigo: "QU0432", museo: "Ethnologisches Museum, Berlín", sitio: "Pisco", cuerdas: 71, p: 0.031,
+  { codigo: "QU0432", museo: "Ethnologisches Museum, Berlín", sitio: "Pisco", cuerdas: 71, p: 0.0313,
     pruebas: [3, 4], rotas: "3 de 21", especifico: "1.º de 180",
     lectura: "El parecido más específico del corpus: calza con el orden real mejor que con cualquier otro. Sus números son muy chicos." },
-  { codigo: "QU0198", museo: "Ethnologisches Museum, Berlín", sitio: "sin procedencia", cuerdas: 32, p: 0.033,
+  { codigo: "QU0198", museo: "Ethnologisches Museum, Berlín", sitio: "sin procedencia", cuerdas: 32, p: 0.0334,
     pruebas: [1, 4], rotas: "0 de 15", especifico: "15.º de 180",
     lectura: "Sin cuerdas rotas y aparece una sola vez en el quipu, pero con números chicos y poco específico." },
 ];
