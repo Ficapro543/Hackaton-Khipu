@@ -134,11 +134,27 @@
             esta computadora.</p>
           <div class="controles">
             <button id="d-completa" class="btn">Proceso completo · ~10 s</button>
-            <button id="d-absoluta" class="btn">Versión absoluta con validaciones · ~1 min</button>
+            <button id="d-absoluta" class="btn-ghost">Validaciones rápidas (JavaScript) · ~30 s</button>
             <button id="d-detener" class="btn-ghost" hidden>Detener</button></div>
           <p class="nota">La versión absoluta agrega: patrones escondidos en 60 quipus reales (lecturas de Rojas y Murra, 0-30 %
             de error) y falsas alarmas; corrección por comparaciones múltiples; 10 000 desórdenes para los mejores; específico
             y “una sola vez”.</p>
+          <div class="py-panel">
+            <h3>Versión absoluta · los scripts originales en Python</h3>
+            <p>Ejecuta <b>sin traducir</b> los mismos scripts que dieron la respuesta oficial
+              (<code>x29_sin_nudos_cero.py</code> → <code>x31_precision_ceros.py</code> → regla de cuerdas rotas), con sus
+              mismas semillas, dentro de este navegador. Necesita las dos bases SQLite del corpus. <b>Tarda mucho</b> (corre en
+              un solo núcleo): no es para el pitch de 3 minutos.</p>
+            <div class="form py-form">
+              <label>Medium · datos/corpus/medium/quipus.sqlite<input id="py-medium" type="file" accept=".sqlite,.db"></label>
+              <label>Large · datos/corpus/large/quipus.sqlite<input id="py-large" type="file" accept=".sqlite,.db"></label>
+            </div>
+            <div class="controles"><button id="py-correr" class="btn">Ejecutar los scripts originales</button><button id="py-detener" class="btn-ghost" hidden>Detener</button></div>
+            <div class="progreso"><i id="py-barra"></i></div>
+            <p id="py-estado" class="nota" aria-live="polite"></p>
+            <details><summary>Salida de los scripts</summary><pre id="py-salida" class="salida"></pre></details>
+            <div id="py-res"></div>
+          </div>
           <div class="progreso"><i id="d-barra"></i></div>
           <p id="d-progreso" class="nota" aria-live="polite"></p>
           <div id="d-res-completa"></div>

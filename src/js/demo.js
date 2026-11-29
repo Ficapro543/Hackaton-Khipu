@@ -244,6 +244,49 @@ async function absoluta() {
   $("#d-descargar").addEventListener("click", () => descargar(res10));
 }
 
+
+/* ---------- versión absoluta: scripts originales en Python (Pyodide) ---------- */
+let pyTrabajador = null;
+async function absolutaPython() {
+  const m = $("#py-medium").files[0], l = $("#py-large").files[0];
+  if (!m || !l) { $("#py-estado").textContent = "Sube las dos bases: quipus.sqlite de la Medium y de la Large."; return; }
+  $("#py-correr").disabled = true; $("#py-detener").hidden = false; $("#py-salida").textContent = ""; $("#py-res").innerHTML = "";
+  const t0 = performance.now();
+  const [medium, large] = await Promise.all([m.arrayBuffer(), l.arrayBuffer()]);
+  pyTrabajador = new Worker(new URL("./python-worker.js", import.meta.url));
+  const reloj = () => { const s = Math.round((performance.now() - t0) / 1000); return `${Math.floor(s / 60)} min ${s % 60} s`; };
+  pyTrabajador.onmessage = ({ data }) => {
+    if (data.tipo === "estado") $("#py-estado").textContent = `${data.texto} · ${reloj()}`;
+    else if (data.tipo === "salida") { $("#py-salida").textContent += data.texto + "\n"; }
+    else if (data.tipo === "avance") {
+      const peso = { x29: [0, 0.45], x31: [0.45, 0.97], final: [0.97, 1] }[data.paso] || [0, 1];
+      const f = peso[0] + (peso[1] - peso[0]) * data.k / data.n;
+      $("#py-barra").style.width = `${f * 100}%`;
+      $("#py-estado").textContent = `${data.paso === "x29" ? "1/3 · x29" : data.paso === "x31" ? "2/3 · x31" : "3/3"}: ${data.k} de ${data.n} · ${reloj()}`;
+    } else if (data.tipo === "fin") { terminarPython(); mostrarPython(data, reloj()); }
+    else if (data.tipo === "error") { terminarPython(); $("#py-estado").textContent = `Error: ${data.texto}`; }
+  };
+  pyTrabajador.postMessage({ medium, large }, [medium, large]);
+}
+function terminarPython() {
+  pyTrabajador?.terminate(); pyTrabajador = null;
+  $("#py-correr").disabled = false; $("#py-detener").hidden = true;
+}
+function mostrarPython({ final, x29, x31 }, tiempo) {
+  const igual = final.lista_oficial.length === 5 && final.lista_oficial.every((f) => OFICIAL[f]);
+  $("#py-barra").style.width = "100%";
+  $("#py-estado").textContent = `Terminado en ${tiempo}.`;
+  $("#py-res").innerHTML = `
+    <h3>Lista oficial calculada por los scripts originales</h3>
+    <p class="grande">${final.lista_oficial.map((f) => `<b>${esc(f.split("#")[0])}</b>`).join(" · ")}</p>
+    <p class="nota">${igual ? "✓ Son los mismos cinco de la respuesta oficial." : "Difiere de la respuesta oficial: revisa la salida de los scripts."}
+      Corpus (x29): ${x29.p_le_005} de ${x29.con_candidato} quipus con p ≤ 0.05, ${x29.esperado} esperados por azar.</p>
+    <div class="tabla"><table><thead><tr><th>Quipu</th><th>Procedencia</th><th>p (10 000)</th><th>p oficial</th><th>Lente</th><th>Cuerdas rotas</th></tr></thead><tbody>
+    ${final.filas.map((r) => `<tr class="${final.lista_oficial.includes(r.ficha) ? "top" : ""}"><td><b>${esc(r.ficha)}</b>${r.excluido ? '<br><span class="nota">excluido</span>' : ""}</td>
+      <td>${esc(r.procedencia)}</td><td>${r.p_10000.toFixed(4)}</td><td>${OFICIAL[r.ficha] ? OFICIAL[r.ficha].toFixed(4) : ""}</td><td>${esc(r.lente)}</td><td>${r.rotas} de ${r.cuerdas}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+
 export function iniciarDemo() {
   const zona = $("#d-zona"), input = $("#d-archivo");
   zona.addEventListener("click", () => input.click());
@@ -261,6 +304,8 @@ export function iniciarDemo() {
   $("#d-quipu").addEventListener("keydown", (e) => { if (e.key === "Enter") rapida(); });
   $("#d-completa").addEventListener("click", completa);
   $("#d-absoluta").addEventListener("click", absoluta);
+  $("#py-correr").addEventListener("click", absolutaPython);
+  $("#py-detener").addEventListener("click", () => { terminarPython(); $("#py-estado").textContent += " · detenido"; });
   $("#d-detener").addEventListener("click", () => {
     trabajadores.forEach((w) => w.terminate()); trabajadores = [];
     bloquear(false); $("#d-progreso").textContent += " · detenido";

@@ -21,6 +21,19 @@ registren sus avances.
 | Validación | Cuántos quipus tipo Huánuco escondidos encuentra el método |
 | Bitácora | Registro de avances de investigación en PostgreSQL: quipu, estado, fecha, notas y autor |
 
+## Versión absoluta: los scripts originales en Python
+
+En la demostración en vivo, el botón *Ejecutar los scripts originales* corre en el navegador (con Pyodide), **sin
+traducir**, los mismos scripts que dieron la respuesta oficial: `x29_sin_nudos_cero.py` → `x31_precision_ceros.py` →
+`lista_final.py`. Están copiados tal cual en `py/`, con el paquete `quipu_huanuco` que usan. Hay que subir las dos bases
+SQLite del corpus (Medium y Large), que se leen solo en el navegador.
+
+- **Lo único que cambia es el entorno:** `ProcessPoolExecutor` se reemplaza por un ejecutor en serie, porque el
+  navegador no permite procesos múltiples.
+- **`lista_final.py` es el único script nuevo:** aplica la regla de adopción de X37 (excluir los candidatos con más de
+  la mitad de sus cuerdas rotas) con las mismas funciones de la evidencia oficial.
+- **Tarda horas,** porque corre en un solo núcleo; no es para una demostración de 3 minutos.
+
 ## Base de datos
 
 Una sola tabla, solo texto (`db/schema.sql`). La función `/api/investigaciones` la crea sola la primera vez.

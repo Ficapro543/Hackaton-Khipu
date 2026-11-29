@@ -259,3 +259,8 @@ input.corto { width: 170px; }
 #demo th { color: var(--tenue); border-bottom-color: var(--lana-2); }
 #demo td { border-bottom-color: var(--nogal-3); }
 #demo tr.top td { background: rgba(196, 30, 58, .14); }
+.py-panel { margin: 26px 0; padding: 22px; border: 2px solid var(--qolle); border-radius: 18px; background: rgba(217, 162, 27, .06); }
+.py-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.py-form label { color: var(--lana-2); }
+.py-form input[type=file] { color: var(--lana); }
+.salida { max-height: 260px; overflow: auto; background: rgba(0, 0, 0, .35); padding: 12px; border-radius: 10px; font: 12px/1.5 var(--mono); white-space: pre-wrap; }
