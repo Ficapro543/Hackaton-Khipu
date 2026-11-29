@@ -1,6 +1,6 @@
 // Demostración en vivo: se sube el cords.csv de la edición Medium (se lee solo en el navegador, no se envía a
 // ningún servidor). Versión rápida: un quipu, 300 desórdenes. Versión completa: todo el corpus, 1000 desórdenes.
-import { leerCords, leerQuipus, analizar, estadisticos, especificidad, seRepite, esconder, bh, semilla } from "./detector.js";
+import { leerCords, leerQuipus, analizar, estadisticos, especificidad, seRepite, esconder, bh, semilla, leerRotas, posicionesCandidato, contarRotas } from "./detector.js";
 import { KhipuVivo } from "./khipu-vivo.js";
 import { CATEGORIAS, ROJAS, MURRA } from "./modelo.js";
 
@@ -9,25 +9,37 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const OBJ = [800, 700, 800, 580, 500, 500];
 // Candidatos que la respuesta oficial excluye por tener más de la mitad de sus cuerdas rotas (edición Large).
 const ROTAS = { "QU0049#1": "6 de 10 cuerdas rotas", "QU0491#1": "13 de 13 cuerdas rotas" };
-let fichas = [], meta = new Map(), vivo = null, trabajadores = [];
+let fichas = [], meta = new Map(), vivo = null, trabajadores = [], rotasLarge = null;
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 async function cargarArchivos(lista) {
   const archivos = [...lista];
-  const cords = archivos.find((f) => /cord/i.test(f.name)) || archivos[0];
-  const quipus = archivos.find((f) => f !== cords && /quipu/i.test(f.name));
+  const okr = archivos.find((f) => /okr_cord/i.test(f.name));
+  const cords = archivos.find((f) => f !== okr && /cords?\.csv$/i.test(f.name)) || archivos.find((f) => f !== okr);
+  const quipus = archivos.find((f) => f !== cords && f !== okr && /quipu/i.test(f.name));
   $("#d-estado").textContent = `Leyendo ${cords.name}…`;
   try {
     fichas = leerCords(await cords.text());
     if (quipus) meta = leerQuipus(await quipus.text());
+    if (okr) { $("#d-estado").textContent = "Leyendo la edición Large (okr_cord.csv)…"; rotasLarge = leerRotas(await okr.text()); }
   } catch (e) { $("#d-estado").textContent = e.message; return; }
   const ev = fichas.filter((f) => f.evaluable);
   $("#d-estado").innerHTML = `<b>${fichas.length}</b> fichas leídas · <b>${ev.length}</b> evaluables (≥ 4 grupos y ≥ 10 cuerdas)` +
-    (quipus ? " · con museo y procedencia" : "") + ". Nada sale de esta computadora.";
+    (quipus ? " · con museo y procedencia" : "") + (rotasLarge ? ` · <b>edición Large</b>: ${rotasLarge.size} cuerdas rotas, se revisan en vivo` : " · sin la edición Large: las cuerdas rotas usan el dato oficial") + ". Nada sale de esta computadora.";
   $("#d-lista").innerHTML = ev.map((f) => `<option value="${f.id}">`).join("");
   $("#d-paneles").hidden = false;
   if (!$("#d-quipu").value) $("#d-quipu").value = ev.find((f) => f.id === "QU0118#1") ? "QU0118#1" : ev[0]?.id || "";
+}
+
+
+/** Cuerdas rotas del candidato: en vivo con la edición Large, o el dato oficial si no se subió. */
+function estadoRotas(f, lente) {
+  if (rotasLarge && f) {
+    const c = contarRotas(f, posicionesCandidato(f, lente), rotasLarge);
+    return { texto: `${c.rotas} de ${c.cuerdas} cuerdas rotas`, excluido: c.cuerdas > 0 && c.rotas / c.cuerdas > 0.5, vivo: true };
+  }
+  return ROTAS[f?.id] ? { texto: ROTAS[f.id], excluido: true, vivo: false } : { texto: "", excluido: false, vivo: false };
 }
 
 /* ---------- versión rápida ---------- */
@@ -87,7 +99,7 @@ async function rapida() {
   else {
     v.className = `veredicto ${r.p <= 0.05 ? "si" : "no"}`;
     v.innerHTML = `${r.p <= 0.05 ? "<b>No parece casualidad.</b>" : "<b>Puede ser casualidad.</b>"} Parecido de seis categorías ${r.forma.toFixed(2)} · probabilidad de azar <b>1 en ${Math.round(1 / r.p)}</b> (p = ${r.p.toFixed(3)}, lente: ${esc(r.lente)}).` +
-      (ROTAS[f.id] ? ` <br>Ojo: en la respuesta oficial se excluye por ${ROTAS[f.id]}.` : "") +
+      (() => { const e = estadoRotas(f, r.lente); return e.texto ? `<br>Cuerdas del candidato: ${e.texto}${e.vivo ? " (edición Large, en vivo)" : ""}${e.excluido ? " → <b>se excluye</b> (más de la mitad rotas)." : "."}` : ""; })() +
       `<br><span class="nota">Versión rápida: 300 desórdenes. El resultado oficial usa 1000 a 10 000.</span>`;
   }
   $("#d-rapida").disabled = false;
@@ -127,7 +139,7 @@ function progreso(prefijo, t0) {
 const tareaDe = (f, nPerm, extra = {}) => ({ id: f.id, valores: Array.from(f.valores), grupos: f.grupos, nPerm, ...extra });
 
 function tablaRanking(con, conOficial) {
-  const fila = (r, i) => `<tr class="${OFICIAL[r.id] ? "top" : ""}"><td>${i + 1}</td><td><b>${esc(r.id)}</b>${ROTAS[r.id] ? `<br><span class="nota">excluido: ${ROTAS[r.id]}</span>` : ""}</td>
+  const fila = (r, i) => `<tr class="${r.oficialVivo ? "top" : ""}"><td>${i + 1}</td><td><b>${esc(r.id)}</b>${r.rot?.texto ? `<br><span class="nota">${r.rot.excluido ? "excluido: " : ""}${r.rot.texto}</span>` : ""}</td>
     <td>${esc(meta.get(r.id.split("#")[0])?.sitio || "")}</td><td>${r.p.toFixed(3)} · 1 en ${Math.round(1 / r.p)}</td>
     ${conOficial ? `<td>${OFICIAL[r.id] ? `${OFICIAL[r.id].toFixed(3)} · 1 en ${Math.round(1 / OFICIAL[r.id])}` : ""}</td>` : ""}
     <td>${esc(r.lente)}</td><td>${r.forma.toFixed(2)}</td>${r.extra ?? ""}</tr>`;
@@ -154,11 +166,13 @@ async function completa() {
   const con = res.filter((r) => r.p < 1).sort((a, b) => a.p - b.p || b.forma - a.forma);
   const k = con.filter((r) => r.p <= 0.05).length;
   const p118 = con.findIndex((r) => r.id === "QU0118#1") + 1;
+  let n = 0;
+  for (const r of con.slice(0, 20)) { r.rot = estadoRotas(fichas.find((f) => f.id === r.id), r.lente); if (!r.rot.excluido && n < 5) { r.oficialVivo = true; n++; } }
   $("#d-res-completa").innerHTML = `
     <div class="cifras-demo"><div><b>${k}</b><span>quipus con p ≤ 0.05 de ${con.length} con estructura</span></div>
       <div><b>${(0.05 * con.length).toFixed(1)}</b><span>esperados por azar</span></div>
       <div><b>${p118 ? `${p118}.º` : "—"}</b><span>puesto de QU0118, nuestro mejor candidato</span></div></div>
-    <p class="nota">Resaltada: la lista oficial. El p en vivo usa 1000 desórdenes y varía un poco en cada corrida
+    <p class="nota">Resaltados: los cinco primeros sin cuerdas rotas de más (la regla oficial). El p en vivo usa 1000 desórdenes y varía un poco en cada corrida
       (margen ≈ ±0.004 cerca de 0.013); el oficial usa 10 000 (margen ≈ ±0.001).</p>
     ${tablaRanking(con.slice(0, 12), true)}
     <button id="d-descargar" class="btn-ghost">Descargar resultados (CSV)</button>`;
@@ -198,9 +212,13 @@ async function absoluta() {
     const { mejor } = estadisticos(f.valores, f.grupos, undefined, true);
     const e = mejor ? especificidad(f.valores, f.grupos) : null;
     const rep = mejor ? seRepite(f.valores, f.grupos, mejor.pos.A[0]) : false;
+    r.rot = estadoRotas(f, r.lente);
     r.extra = `<td>${e ? `${e.puesto}.º de ${e.de}` : "—"}</td><td>${mejor ? (rep ? "✗ se repite" : "✓") : "—"}</td>`;
     r.extraCab = "<th>Específico</th><th>Una sola vez</th>";
   });
+  const lista = res10.filter((r) => !r.rot.excluido).slice(0, 5);
+  lista.forEach((r) => { r.oficialVivo = true; });
+  const igual = lista.every((r) => OFICIAL[r.id]) && lista.length === 5;
   const pct = (x) => `${Math.round(x * 100)} %`;
   const seg = Math.round((performance.now() - t0) / 1000);
   const k = con.filter((r) => r.p <= 0.05).length;
@@ -215,10 +233,13 @@ async function absoluta() {
       <div><b>${k} / ${(0.05 * con.length).toFixed(1)}</b><span>quipus con p ≤ 0.05 frente a los esperados por azar (de ${con.length})</span></div>
       <div><b>${Math.min(...q).toFixed(2)}</b><span>q mínimo tras corregir por comparaciones múltiples (≤ 0.05 sería un hallazgo)</span></div>
     </div>
+    <h3>Lista final calculada en vivo</h3>
+    <p class="grande">${lista.map((r) => `<b>${esc(r.id.split("#")[0])}</b>`).join(" · ")}</p>
+    <p class="nota">${igual ? "✓ Son los mismos cinco de la respuesta oficial (las fichas de candidatos)." : "La lista en vivo difiere en algún puesto de la oficial: los p de los últimos lugares están muy juntos y cada corrida desordena al azar."}
+      Cuerdas rotas: ${rotasLarge ? "calculadas en vivo con la edición Large" : "dato oficial (sube okr_cord.csv para calcularlas en vivo)"}.</p>
     <h3>Los mejores, con 10 000 desórdenes</h3>
     ${tablaRanking(res10.slice(0, 12), true)}
-    <p class="nota">Proceso terminado en ${seg} s. Las cuerdas rotas no se pueden revisar aquí: requieren la edición
-      Large; por eso QU0049 y QU0491 se marcan como excluidos según la respuesta oficial.</p>
+    <p class="nota">Proceso terminado en ${seg} s.</p>
     <button id="d-descargar" class="btn-ghost">Descargar resultados (CSV)</button>`;
   $("#d-descargar").addEventListener("click", () => descargar(res10));
 }

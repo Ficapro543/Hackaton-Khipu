@@ -66,7 +66,8 @@ export function leerCords(texto) {
     });
     const g = grupos(fs.map((f) => f[col("okr_group_id")] || null));
     const [quipu, registro] = id.split("#");
-    out.push({ id, quipu, registro, valores, grupos: g, n: valores.length, evaluable: g.length >= 4 && valores.length >= 10 });
+    const cordIds = fs.map((f) => f[col("cord_id")]);
+    out.push({ id, quipu, registro, valores, grupos: g, cordIds, n: valores.length, evaluable: g.length >= 4 && valores.length >= 10 });
   }
   return out.sort((a, b) => (a.id < b.id ? -1 : 1));
 }
@@ -136,13 +137,15 @@ function cortes(v, a, b) {
 export function estadisticos(v, gs, est = estructura(gs), detalle = false) {
   const out = new Float64Array(10);
   let mejor = null;
+  const emb = detalle ? new Array(9).fill(null) : null;
+  const marca = (k, val, cand) => { if (val > out[k]) { out[k] = val; if (emb) emb[k] = cand; } };
   for (const { par, tots } of est) {
     const A = mitad(v, par.a0, par.a1), B = mitad(v, par.b0, par.b1);
     const npar = noParalelo(v, par);
     // embudo N3 (sin totales)
     const d3 = rel(A.tot, B.tot);
     if (A.comp && B.comp && A.valido && B.valido && npar) {
-      TOLS.forEach((t, ti) => { if (d3 <= t) out[vi("N3", ti)] = Math.max(out[vi("N3", ti)], 1 - d3); });
+      TOLS.forEach((t, ti) => { if (d3 <= t) marca(vi("N3", ti), 1 - d3, { a: [par.a0, par.a1], b: [par.b0, par.b1], s: null }); });
     }
     // seis categorías: necesita mitades completas y no paralelas
     const v3ok = A.comp && B.comp && npar;
@@ -154,8 +157,9 @@ export function estadisticos(v, gs, est = estructura(gs), detalle = false) {
         const d = rel(A.tot + S1, B.tot + S2), e = rel(S1, S2), sc = 1 - (d + e) / 2;
         TOLS.forEach((tl, ti) => {
           if (d <= tl && e <= tl) {
-            out[vi("N2", ti)] = Math.max(out[vi("N2", ti)], sc);
-            if (t.n1) out[vi("N1", ti)] = Math.max(out[vi("N1", ti)], sc);
+            const cand = { a: [par.a0, par.a1], b: [par.b0, par.b1], s: [t.s1, t.s2] };
+            marca(vi("N2", ti), sc, cand);
+            if (t.n1) marca(vi("N1", ti), sc, cand);
           }
         });
       }
@@ -177,7 +181,7 @@ export function estadisticos(v, gs, est = estructura(gs), detalle = false) {
       }
     }
   }
-  return detalle ? { obs: out, mejor } : out;
+  return detalle ? { obs: out, mejor, emb } : out;
 }
 
 /* ---------- nulo y p corregido ---------- */
@@ -303,4 +307,35 @@ export function bh(ps) {
   let min = 1;
   for (let r = n - 1; r >= 0; r--) { min = Math.min(min, (o[r][0] * n) / (r + 1)); q[o[r][1]] = min; }
   return q;
+}
+
+
+/* ---------- cuerdas rotas (edición Large: okr_cord.csv, TERMINATION B o C) ---------- */
+export function leerRotas(texto) {
+  const filas = filasCSV(texto.replace(/^﻿/, ""));
+  const cab = filas.shift().map((c) => c.trim());
+  const ic = cab.indexOf("CORD_ID"), it = cab.indexOf("TERMINATION");
+  if (ic < 0 || it < 0) throw new Error("El okr_cord.csv no tiene las columnas CORD_ID y TERMINATION.");
+  const rotas = new Set();
+  for (const f of filas) { const t = (f[it] || "").trim().toUpperCase(); if (t === "B" || t === "C") rotas.add(f[ic].trim()); }
+  return rotas;
+}
+
+/** Posiciones (0-indexadas) del candidato de la lente ganadora, como hace el script de evidencia (X24/X30). */
+export function posicionesCandidato(ficha, lente) {
+  const { mejor, emb } = estadisticos(ficha.valores, ficha.grupos, undefined, true);
+  const rango = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+  if (lente === "seis categorías" || lente === null) {
+    if (!mejor) return [];
+    const P = mejor.pos;
+    return [...rango(...P.A), ...rango(...P.B), ...rango(...P.C), ...rango(...P.D), P.E, P.F];
+  }
+  const c = emb[ETIQUETAS.indexOf(lente)];
+  if (!c) return [];
+  return [...rango(...c.a), ...rango(...c.b), ...(c.s || [])];
+}
+
+export function contarRotas(ficha, posiciones, rotas) {
+  const okr = posiciones.map((p) => ficha.cordIds[p]).filter((id) => id && id.startsWith("okr:cord:")).map((id) => id.split(":").pop());
+  return { rotas: okr.filter((id) => rotas.has(id)).length, cuerdas: posiciones.length };
 }
