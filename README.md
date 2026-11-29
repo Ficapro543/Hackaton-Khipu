@@ -4,6 +4,7 @@ Web del equipo **Nudos del LAAD** para la **Hackatón Global del Quipu 2026** (p
 registran lo mismo que el quipu de Huánuco leído en 1549, con qué evidencia, y una bitácora para que investigadores
 registren sus avances.
 
+- **Web desplegada:** https://quipus-huanuco.vercel.app
 - **Método completo, experimentos pre-registrados y bitácora del equipo:**
   [github.com/Tomioka1809/quipu-huanuco](https://github.com/Tomioka1809/quipu-huanuco)
 - **Esta web no contiene datos del corpus arqueológico.** Solo muestra el modelo publicado (QU1001, lecturas de Rojas
