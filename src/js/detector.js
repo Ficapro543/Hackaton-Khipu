@@ -234,3 +234,73 @@ export function analizar(ficha, nPerm, sem, cada = null) {
   const { p, lente } = pCorregido(obs, nul);
   return { p, lente: ETIQUETAS[lente], obs, mejor, forma: obs[9], nulForma: nul[9] };
 }
+
+/* ---------- validaciones (versión absoluta) ---------- */
+
+/** Mejor forma de seis categorías contra un perfil dado (6 números), con la misma búsqueda que la lente v3. */
+export function formaContra(v, gs, perfil, est = estructura(gs)) {
+  const s = perfil.reduce((a, b) => a + b, 0), P = perfil.map((x) => x / s);
+  let best = 0;
+  for (const { par, tots } of est) {
+    const A = mitad(v, par.a0, par.a1), B = mitad(v, par.b0, par.b1);
+    if (!(A.comp && B.comp && noParalelo(v, par))) continue;
+    const cA = cortes(v, par.a0, par.a1), cB = cortes(v, par.b0, par.b1);
+    for (const t of tots) {
+      const S1 = v[t.s1], S2 = v[t.s2];
+      if (Number.isNaN(S1) || Number.isNaN(S2)) continue;
+      const T = A.tot + B.tot + S1 + S2;
+      if (T <= 0) continue;
+      let lab = Infinity, lcd = Infinity;
+      for (const [a, b] of cA) lab = Math.min(lab, Math.abs(a / T - P[0]) + Math.abs(b / T - P[1]));
+      for (const [c, d] of cB) lcd = Math.min(lcd, Math.abs(c / T - P[2]) + Math.abs(d / T - P[3]));
+      best = Math.max(best, 1 - 0.5 * (lab + lcd + Math.abs(S1 / T - P[4]) + Math.abs(S2 / T - P[5])));
+    }
+  }
+  return best;
+}
+
+/** Puesto del orden real de Huánuco entre los 180 reordenamientos distintos de sus seis sumas (1 = específico). */
+export function especificidad(v, gs) {
+  const vistos = new Set(), perms = [];
+  const rec = (arr, rest) => {
+    if (!rest.length) { const k = arr.join(","); if (!vistos.has(k)) { vistos.add(k); perms.push(arr); } return; }
+    rest.forEach((x, i) => rec([...arr, x], [...rest.slice(0, i), ...rest.slice(i + 1)]));
+  };
+  rec([], OBJ);
+  const est = estructura(gs);
+  const real = formaContra(v, gs, OBJ, est);
+  const mejores = perms.filter((p) => formaContra(v, gs, p, est) > real + 1e-12).length;
+  return { puesto: 1 + mejores, de: perms.length };
+}
+
+/** "Una sola vez": ¿otro par de grupos seguidos tiene los mismos tamaños y similitud ≥ 0.8 en las dos partes? */
+export function seRepite(v, gs, inicioA) {
+  const ini = [0]; for (const g of gs) ini.push(ini.at(-1) + g);
+  const ga = ini.indexOf(inicioA);
+  if (ga < 0 || ga + 1 >= gs.length) return false;
+  const sim = (a0, b0, n) => { let num = 0, den = 0; for (let i = 0; i < n; i++) { num += Math.abs(v[a0 + i] - v[b0 + i]); den += v[a0 + i] + v[b0 + i]; } return den > 0 ? 1 - num / den : 1; };
+  for (let g = 0; g < gs.length - 1; g++) {
+    if (g === ga - 1 || g === ga || g === ga + 1) continue;
+    if (gs[g] !== gs[ga] || gs[g + 1] !== gs[ga + 1]) continue;
+    if (sim(ini[ga], ini[g], gs[ga]) >= 0.8 && sim(ini[ga + 1], ini[g + 1], gs[ga + 1]) >= 0.8) return true;
+  }
+  return false;
+}
+
+/** Esconde un modelo (valores y grupos) en un límite de grupo al azar, a otra escala y con ruido. */
+export function esconder(host, modelo, ruido, rnd) {
+  const k = Math.exp(Math.log(0.05) + rnd() * (Math.log(2) - Math.log(0.05)));
+  const vals = modelo.valores.map((x) => Math.max(0, Math.round(x * k * (1 + (rnd() * 2 - 1) * ruido))));
+  const g = Math.floor(rnd() * (host.grupos.length + 1));
+  const corte = host.grupos.slice(0, g).reduce((a, b) => a + b, 0);
+  return { valores: [...host.valores.slice(0, corte), ...vals, ...host.valores.slice(corte)],
+           grupos: [...host.grupos.slice(0, g), ...modelo.grupos, ...host.grupos.slice(g)] };
+}
+
+/** q de Benjamini-Hochberg para una lista de p. */
+export function bh(ps) {
+  const n = ps.length, o = ps.map((p, i) => [p, i]).sort((a, b) => a[0] - b[0]), q = new Array(n);
+  let min = 1;
+  for (let r = n - 1; r >= 0; r--) { min = Math.min(min, (o[r][0] * n) / (r + 1)); q[o[r][1]] = min; }
+  return q;
+}

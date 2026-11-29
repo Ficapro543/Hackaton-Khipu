@@ -131,7 +131,13 @@
           <p>El proceso completo: el detector integrado (las 10 lentes, desorden de grupos enteros, corrección por mirar
             varias veces) sobre todos los quipus evaluables, con 1000 desórdenes cada uno, repartido entre los núcleos de
             esta computadora.</p>
-          <div class="controles"><button id="d-completa" class="btn">Correr el proceso completo</button><button id="d-detener" class="btn-ghost" hidden>Detener</button></div>
+          <div class="controles">
+            <button id="d-completa" class="btn">Proceso completo · ~10 s</button>
+            <button id="d-absoluta" class="btn">Versión absoluta con validaciones · ~1 min</button>
+            <button id="d-detener" class="btn-ghost" hidden>Detener</button></div>
+          <p class="nota">La versión absoluta agrega: patrones escondidos en 60 quipus reales (lecturas de Rojas y Murra, 0-30 %
+            de error) y falsas alarmas; corrección por comparaciones múltiples; 10 000 desórdenes para los mejores; específico
+            y “una sola vez”.</p>
           <div class="progreso"><i id="d-barra"></i></div>
           <p id="d-progreso" class="nota" aria-live="polite"></p>
           <div id="d-res-completa"></div>

@@ -1,8 +1,8 @@
 // Demostración en vivo: se sube el cords.csv de la edición Medium (se lee solo en el navegador, no se envía a
 // ningún servidor). Versión rápida: un quipu, 300 desórdenes. Versión completa: todo el corpus, 1000 desórdenes.
-import { leerCords, leerQuipus, analizar } from "./detector.js";
+import { leerCords, leerQuipus, analizar, estadisticos, especificidad, seRepite, esconder, bh, semilla } from "./detector.js";
 import { KhipuVivo } from "./khipu-vivo.js";
-import { CATEGORIAS } from "./modelo.js";
+import { CATEGORIAS, ROJAS, MURRA } from "./modelo.js";
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -93,52 +93,134 @@ async function rapida() {
   $("#d-rapida").disabled = false;
 }
 
-/* ---------- versión completa ---------- */
-function completa() {
-  const ev = fichas.filter((f) => f.evaluable).sort((a, b) => b.n - a.n);
-  const nT = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
-  const porciones = Array.from({ length: nT }, () => []);
-  ev.forEach((f, i) => porciones[i % nT].push({ id: f.id, valores: Array.from(f.valores), grupos: f.grupos }));
-  const res = [], t0 = performance.now();
-  let terminados = 0;
-  $("#d-completa").disabled = true; $("#d-detener").hidden = false;
-  $("#d-res-completa").innerHTML = "";
-  trabajadores = porciones.map((p) => {
-    const w = new Worker(new URL("./trabajador.js", import.meta.url), { type: "module" });
-    w.onmessage = ({ data }) => {
-      if (data.tipo === "uno") {
-        res.push(data);
-        const k = res.length / ev.length, seg = (performance.now() - t0) / 1000;
-        $("#d-barra").style.width = `${k * 100}%`;
-        $("#d-progreso").textContent = `${res.length} de ${ev.length} quipus · ${Math.round(seg)} s` + (k > 0.05 ? ` · faltan ~${Math.round(seg / k - seg)} s` : "");
-      } else if (++terminados === trabajadores.length) mostrarCompleta(res, ev.length);
-    };
-    w.postMessage({ fichas: p, nPerm: 1000 });
-    return w;
+/* ---------- ejecución en paralelo (Web Workers) ---------- */
+const OFICIAL = { "QU0118#1": 0.0132, "QU0155#1": 0.0145, "QU0485#1": 0.0151, "QU0432#1": 0.0313, "QU0198#1": 0.0334 };
+const LISTA_OFICIAL = Object.keys(OFICIAL);
+
+function enParalelo(tareas, alAvanzar) {
+  return new Promise((resolver) => {
+    const nT = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+    const porciones = Array.from({ length: nT }, () => []);
+    [...tareas].sort((a, b) => b.valores.length - a.valores.length).forEach((t, i) => porciones[i % nT].push(t));
+    const res = [];
+    let fin = 0;
+    trabajadores = porciones.filter((p) => p.length).map((p, _, todas) => {
+      const w = new Worker(new URL("./trabajador.js", import.meta.url), { type: "module" });
+      w.onmessage = ({ data }) => {
+        if (data.tipo === "uno") { res.push(data); alAvanzar(res.length, tareas.length); }
+        else if (++fin === todas.length) { trabajadores = []; resolver(res); }
+      };
+      w.postMessage({ tareas: p });
+      return w;
+    });
   });
 }
 
-function mostrarCompleta(res, total) {
-  trabajadores = [];
-  $("#d-completa").disabled = false; $("#d-detener").hidden = true;
+function progreso(prefijo, t0) {
+  return (k, n) => {
+    const seg = (performance.now() - t0) / 1000, f = k / n;
+    $("#d-barra").style.width = `${f * 100}%`;
+    $("#d-progreso").textContent = `${prefijo}: ${k} de ${n} · ${Math.round(seg)} s` + (f > 0.05 && f < 1 ? ` · faltan ~${Math.round(seg / f - seg)} s` : "");
+  };
+}
+
+const tareaDe = (f, nPerm, extra = {}) => ({ id: f.id, valores: Array.from(f.valores), grupos: f.grupos, nPerm, ...extra });
+
+function tablaRanking(con, conOficial) {
+  const fila = (r, i) => `<tr class="${OFICIAL[r.id] ? "top" : ""}"><td>${i + 1}</td><td><b>${esc(r.id)}</b>${ROTAS[r.id] ? `<br><span class="nota">excluido: ${ROTAS[r.id]}</span>` : ""}</td>
+    <td>${esc(meta.get(r.id.split("#")[0])?.sitio || "")}</td><td>${r.p.toFixed(3)} · 1 en ${Math.round(1 / r.p)}</td>
+    ${conOficial ? `<td>${OFICIAL[r.id] ? `${OFICIAL[r.id].toFixed(3)} · 1 en ${Math.round(1 / OFICIAL[r.id])}` : ""}</td>` : ""}
+    <td>${esc(r.lente)}</td><td>${r.forma.toFixed(2)}</td>${r.extra ?? ""}</tr>`;
+  return `<div class="tabla"><table><thead><tr><th>#</th><th>Quipu</th><th>Procedencia</th><th>p en vivo</th>${conOficial ? "<th>p oficial (10 000)</th>" : ""}<th>Lente</th><th>Seis cat.</th>${con[0]?.extraCab ?? ""}</tr></thead>
+    <tbody>${con.map(fila).join("")}</tbody></table></div>`;
+}
+
+function descargar(con) {
+  const csv = "ficha,p,lente,forma\n" + con.map((r) => `${r.id},${r.p},${r.lente},${r.forma}`).join("\n");
+  Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "resultados_detector.csv" }).click();
+}
+
+function bloquear(si) {
+  ["#d-completa", "#d-absoluta"].forEach((s) => { $(s).disabled = si; });
+  $("#d-detener").hidden = !si;
+}
+
+/* ---------- versión completa ---------- */
+async function completa() {
+  const ev = fichas.filter((f) => f.evaluable);
+  bloquear(true); $("#d-res-completa").innerHTML = "";
+  const res = await enParalelo(ev.map((f) => tareaDe(f, 1000)), progreso("Proceso completo", performance.now()));
+  bloquear(false);
   const con = res.filter((r) => r.p < 1).sort((a, b) => a.p - b.p || b.forma - a.forma);
-  const k = con.filter((r) => r.p <= 0.05).length, esp = 0.05 * con.length;
-  const oficial = ["QU0118#1", "QU0155#1", "QU0485#1", "QU0432#1", "QU0198#1"];   // respuesta oficial (10 000 desórdenes)
+  const k = con.filter((r) => r.p <= 0.05).length;
   const p118 = con.findIndex((r) => r.id === "QU0118#1") + 1;
-  const fila = (r, i) => `<tr class="${oficial.includes(r.id) ? "top" : ""}"><td>${i + 1}</td><td><b>${esc(r.id)}</b>${ROTAS[r.id] ? `<br><span class="nota">excluido: ${ROTAS[r.id]}</span>` : ""}</td>
-    <td>${esc(meta.get(r.id.split("#")[0])?.sitio || "")}</td><td>${r.p.toFixed(3)}</td><td>1 en ${Math.round(1 / r.p)}</td><td>${esc(r.lente)}</td><td>${r.forma.toFixed(2)}</td></tr>`;
   $("#d-res-completa").innerHTML = `
     <div class="cifras-demo"><div><b>${k}</b><span>quipus con p ≤ 0.05 de ${con.length} con estructura</span></div>
-      <div><b>${esp.toFixed(1)}</b><span>esperados por azar</span></div><div><b>${p118 ? `${p118}.º` : "—"}</b><span>puesto de QU0118, nuestro mejor candidato</span></div></div>
-    <p class="nota">Resaltada: la lista oficial, fijada con 10 000 desórdenes y sin los candidatos montados sobre cuerdas rotas. Con 1000 desórdenes el orden puede variar un poco.</p>
-    <div class="tabla"><table><thead><tr><th>#</th><th>Quipu</th><th>Procedencia</th><th>p</th><th>Azar</th><th>Lente</th><th>Seis cat.</th></tr></thead>
-    <tbody>${con.slice(0, 15).map(fila).join("")}</tbody></table></div>
+      <div><b>${(0.05 * con.length).toFixed(1)}</b><span>esperados por azar</span></div>
+      <div><b>${p118 ? `${p118}.º` : "—"}</b><span>puesto de QU0118, nuestro mejor candidato</span></div></div>
+    <p class="nota">Resaltada: la lista oficial. El p en vivo usa 1000 desórdenes y varía un poco en cada corrida
+      (margen ≈ ±0.004 cerca de 0.013); el oficial usa 10 000 (margen ≈ ±0.001).</p>
+    ${tablaRanking(con.slice(0, 12), true)}
     <button id="d-descargar" class="btn-ghost">Descargar resultados (CSV)</button>`;
-  $("#d-descargar").addEventListener("click", () => {
-    const csv = "ficha,p,lente,forma\n" + con.map((r) => `${r.id},${r.p},${r.lente},${r.forma}`).join("\n");
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "resultados_detector.csv" });
-    a.click();
+  $("#d-descargar").addEventListener("click", () => descargar(con));
+}
+
+/* ---------- versión absoluta: proceso completo + validaciones ---------- */
+async function absoluta() {
+  const ev = fichas.filter((f) => f.evaluable);
+  bloquear(true); $("#d-res-completa").innerHTML = "";
+  const t0 = performance.now();
+  // 1. Patrones escondidos: el modelo (Rojas y Murra, 0-30 % de error) en 60 quipus reales; y falsas alarmas.
+  const rnd = semilla(37);
+  const huespedes = [...ev].sort(() => rnd() - 0.5).slice(0, 60);
+  const tareasV = [];
+  huespedes.forEach((h, hi) => {
+    tareasV.push(tareaDe(h, 500, { id: `nada|${hi}`, sem: 1000 + hi }));
+    [["rojas", ROJAS], ["murra", MURRA]].forEach(([nom, mod], li) => [0, 0.1, 0.2, 0.3].forEach((sg, si) => {
+      const f = esconder({ valores: Array.from(h.valores), grupos: h.grupos }, mod, sg, semilla(hi * 97 + li * 13 + si + 1));
+      tareasV.push({ id: `${nom}|${sg}|${hi}`, valores: f.valores, grupos: f.grupos, nPerm: 500, sem: 5000 + hi * 31 + li * 7 + si });
+    }));
   });
+  const resV = await enParalelo(tareasV, progreso("1/3 · Patrones escondidos en 60 quipus", t0));
+  const tasa = (pref) => { const g = resV.filter((r) => r.id.startsWith(pref)); return g.filter((r) => r.p <= 0.05).length / g.length; };
+  // 2. Proceso completo (1000 desórdenes) y corrección por comparaciones múltiples.
+  const res = await enParalelo(ev.map((f) => tareaDe(f, 1000)), progreso("2/3 · Proceso completo", t0));
+  const con = res.filter((r) => r.p < 1);
+  const q = bh(con.map((r) => r.p));
+  // 3. 10 000 desórdenes para los quipus con p ≤ 0.10.
+  const mejores = con.filter((r) => r.p <= 0.10).map((r) => fichas.find((f) => f.id === r.id));
+  const res10 = await enParalelo(mejores.map((f) => tareaDe(f, 10000)), progreso("3/3 · 10 000 desórdenes para los mejores", t0));
+  bloquear(false);
+  // Específico y una sola vez (rápidos, en el hilo principal).
+  res10.sort((a, b) => a.p - b.p || b.forma - a.forma);
+  res10.forEach((r) => {
+    const f = fichas.find((x) => x.id === r.id);
+    const { mejor } = estadisticos(f.valores, f.grupos, undefined, true);
+    const e = mejor ? especificidad(f.valores, f.grupos) : null;
+    const rep = mejor ? seRepite(f.valores, f.grupos, mejor.pos.A[0]) : false;
+    r.extra = `<td>${e ? `${e.puesto}.º de ${e.de}` : "—"}</td><td>${mejor ? (rep ? "✗ se repite" : "✓") : "—"}</td>`;
+    r.extraCab = "<th>Específico</th><th>Una sola vez</th>";
+  });
+  const pct = (x) => `${Math.round(x * 100)} %`;
+  const seg = Math.round((performance.now() - t0) / 1000);
+  const k = con.filter((r) => r.p <= 0.05).length;
+  $("#d-res-completa").innerHTML = `
+    <h3>Validación: ¿el método encuentra el patrón cuando está?</h3>
+    <div class="tabla"><table><thead><tr><th>Escondido</th><th>sin error</th><th>10 %</th><th>20 %</th><th>30 %</th></tr></thead><tbody>
+      <tr><td>Lectura de Rojas</td>${[0, 0.1, 0.2, 0.3].map((s) => `<td>${pct(tasa(`rojas|${s}|`))}</td>`).join("")}</tr>
+      <tr><td>Lectura de Murra</td>${[0, 0.1, 0.2, 0.3].map((s) => `<td>${pct(tasa(`murra|${s}|`))}</td>`).join("")}</tr>
+    </tbody></table></div>
+    <div class="cifras-demo">
+      <div><b>${pct(tasa("nada|"))}</b><span>falsas alarmas en los 60 quipus sin nada escondido</span></div>
+      <div><b>${k} / ${(0.05 * con.length).toFixed(1)}</b><span>quipus con p ≤ 0.05 frente a los esperados por azar (de ${con.length})</span></div>
+      <div><b>${Math.min(...q).toFixed(2)}</b><span>q mínimo tras corregir por comparaciones múltiples (≤ 0.05 sería un hallazgo)</span></div>
+    </div>
+    <h3>Los mejores, con 10 000 desórdenes</h3>
+    ${tablaRanking(res10.slice(0, 12), true)}
+    <p class="nota">Proceso terminado en ${seg} s. Las cuerdas rotas no se pueden revisar aquí: requieren la edición
+      Large; por eso QU0049 y QU0491 se marcan como excluidos según la respuesta oficial.</p>
+    <button id="d-descargar" class="btn-ghost">Descargar resultados (CSV)</button>`;
+  $("#d-descargar").addEventListener("click", () => descargar(res10));
 }
 
 export function iniciarDemo() {
@@ -157,9 +239,10 @@ export function iniciarDemo() {
   $("#d-rapida").addEventListener("click", rapida);
   $("#d-quipu").addEventListener("keydown", (e) => { if (e.key === "Enter") rapida(); });
   $("#d-completa").addEventListener("click", completa);
+  $("#d-absoluta").addEventListener("click", absoluta);
   $("#d-detener").addEventListener("click", () => {
     trabajadores.forEach((w) => w.terminate()); trabajadores = [];
-    $("#d-completa").disabled = false; $("#d-detener").hidden = true; $("#d-progreso").textContent += " · detenido";
+    bloquear(false); $("#d-progreso").textContent += " · detenido";
   });
   document.addEventListener("keydown", (e) => {
     if (e.key.toLowerCase() === "d" && !/input|textarea|select/i.test(document.activeElement.tagName)) {
